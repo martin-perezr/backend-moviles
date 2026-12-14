@@ -24,3 +24,31 @@ CREATE TABLE IF NOT EXISTS asignaciones (
     venceEn INTEGER NOT NULL,
     estado TEXT NOT NULL DEFAULT 'PENDIENTE'
 );
+
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    alias TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    rol TEXT NOT NULL CHECK (
+        rol IN ('ADMIN', 'DOCENTE', 'ASISTENTE', 'ESTUDIANTE')
+    ),
+    hashClave TEXT NOT NULL,
+    sal TEXT NOT NULL,
+    activo INTEGER NOT NULL DEFAULT 1 CHECK (activo IN (0, 1)),
+    ultimoAcceso INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS sesiones (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuarioId INTEGER NOT NULL,
+    tokenHash TEXT NOT NULL UNIQUE,
+    creadaEn INTEGER NOT NULL,
+    venceEn INTEGER NOT NULL,
+    FOREIGN KEY (usuarioId) REFERENCES usuarios(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sesiones_usuario
+ON sesiones(usuarioId);
+
+CREATE INDEX IF NOT EXISTS idx_sesiones_vencimiento
+ON sesiones(venceEn);
+
